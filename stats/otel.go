@@ -21,9 +21,8 @@ import (
 	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
 	"go.opentelemetry.io/otel/trace"
 
-	obskit "github.com/khulnasoft/go-kit/observability/go/labels"
-
 	"github.com/khulnasoft/go-kit/logger"
+	obskit "github.com/khulnasoft/go-kit/observability/labels"
 	"github.com/khulnasoft/go-kit/stats/internal/otel"
 )
 
@@ -328,8 +327,8 @@ func (s *otelStats) NewSampledTaggedStat(name, statType string, tags Tags) (m Me
 
 func (*otelStats) getNoOpMeasurement(statType string) Measurement {
 	om := &otelMeasurement{
-		statType: statType,
-		disabled: true,
+		genericMeasurement: genericMeasurement{statType: statType},
+		disabled:           true,
 	}
 	switch statType {
 	case CountType:
@@ -388,7 +387,7 @@ type measurementCacheKey struct {
 
 func newOTelMeasurement(statType string, attrs attribute.Set) *otelMeasurement {
 	return &otelMeasurement{
-		statType: statType,
+		genericMeasurement: genericMeasurement{statType: statType},
 		// Prebuild the attribute option once; it is reused on every record so the SDK never rebuilds the Set.
 		recordOption: metric.WithAttributeSet(attrs),
 	}

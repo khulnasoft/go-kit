@@ -1,0 +1,34 @@
+{
+  "name": "shopify",
+  "description": "Invalid topic",
+  "input": {
+    "request": {
+      "query": {
+        "signature": [
+          "khulnasoft"
+        ],
+        "writeKey": [
+          "sample-write-key"
+        ]
+      },
+      "body": "{}",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "method": "POST"
+    },
+    "source": {
+      "config": "{}"
+    }
+  },
+  "output": {
+    "response": {
+      "status": 400,
+      "body": "Invalid topic in query_parameters\n"
+    },
+    "queue": [],
+    "errQueue": [
+      {}
+    ]
+  }
+}

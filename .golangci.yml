@@ -1,14 +1,16 @@
+version: "2"
+
 run:
+  go: "1.27"
   timeout: 5m
+  allow-parallel-runners: true
 
 linters:
   enable:
     - errcheck
-    - gosimple
     - govet
     - ineffassign
     - staticcheck
-    - typecheck
     - unused
     - unparam
     - unconvert
@@ -18,29 +20,37 @@ linters:
     - nilnil
     - nilerr
     - rowserrcheck
-    - tenv
     - wastedassign
-    - unparam
     - misspell
-    - unconvert
     - depguard
+  settings:
+    depguard:
+      rules:
+        main:
+          files:
+            - $all
+            - "!**/uuid_test.go"
+          deny:
+            - pkg: "github.com/gofrs/uuid"
+              desc: "use github.com/google/uuid instead"
+            - pkg: "golang.org/x/exp/slices"
+              desc: 'use "slices" instead'
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    rules:
+      # AWS SDK deprecated feature/s3/manager in favour of feature/s3/transfermanager;
+      # the deprecated API remains functional and a migration is tracked separately.
+      - path: filemanager/(s3manager|digitaloceanmanager)\.go
+        linters:
+          - staticcheck
+        text: "SA1019"
 
 issues:
-  exclude-use-default: true
-  exclude-case-sensitive: false
   max-issues-per-linter: 50
   max-same-issues: 10
   new: false
-
-linters-settings:
-  depguard:
-    rules:
-      main:
-        files:
-          - $all
-          - "!**/uuid_test.go"
-        deny:
-          - pkg: "github.com/gofrs/uuid"
-            desc: 'use github.com/google/uuid instead'
-          - pkg: "golang.org/x/exp/slices"
-            desc: 'use "slices" instead'

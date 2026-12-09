@@ -3,7 +3,22 @@ permit:
   - MIT.*
   - Apache.*
   - MPL.*
+  - ISC.*
 
 ignore-packages:
   # crypto/internal/boring is released under the openSSL license as a part of the Golang Standard Libary
   - crypto/internal/boring
+  # this repository itself is licensed under AGPL-3.0
+  - github.com/khulnasoft/go-kit
+  # license files use non-standard names not matched by golicenses (all are Apache-2.0 or MIT)
+  - github.com/xeipuuv/gojsonschema
+  - github.com/xeipuuv/gojsonreference
+  - github.com/xeipuuv/gojsonpointer
+  - github.com/segmentio/go-snakecase
+  # golicenses does not walk up to the module root where the LICENSE file lives
+  - github.com/segmentio/asm/bswap
+  - github.com/segmentio/asm/cpu
+  - github.com/segmentio/asm/cpu/arm
+  - github.com/segmentio/asm/cpu/cpuid
+  - github.com/segmentio/asm/cpu/arm64
+  - github.com/segmentio/asm/cpu/x86

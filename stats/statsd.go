@@ -12,9 +12,8 @@ import (
 	"go.opentelemetry.io/otel/trace"
 	"gopkg.in/alexcesaro/statsd.v2"
 
-	obskit "github.com/khulnasoft/go-kit/observability/go/labels"
-
 	"github.com/khulnasoft/go-kit/logger"
+	obskit "github.com/khulnasoft/go-kit/observability/labels"
 )
 
 // statsdStats is the statsd-specific implementation of Stats
@@ -252,10 +251,10 @@ func (s *statsdStats) newStatsdMeasurement(name, statType string, client *statsd
 		name = "novalue"
 	}
 	baseMeasurement := &statsdMeasurement{
-		enabled:  s.config.enabled.Load(),
-		name:     name,
-		client:   client,
-		statType: statType,
+		genericMeasurement: genericMeasurement{statType: statType},
+		enabled:            s.config.enabled.Load(),
+		name:               name,
+		client:             client,
 	}
 	switch statType {
 	case CountType:

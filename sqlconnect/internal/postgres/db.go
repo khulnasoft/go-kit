@@ -1,0 +1,82 @@
+package postgres
+
+import (
+	"database/sql"
+	"encoding/json"
+
+	"github.com/lib/pq" // postgres driver
+
+	"github.com/khulnasoft/go-kit/sqlconnect"
+	"github.com/khulnasoft/go-kit/sqlconnect/internal/base"
+	"github.com/khulnasoft/go-kit/sqlconnect/internal/sshtunnel"
+	"github.com/khulnasoft/go-kit/sqlconnect/internal/util"
+)
+
+const (
+	DatabaseType = "postgres"
+)
+
+// NewDB creates a new postgres db client
+func NewDB(credentialsJSON json.RawMessage) (*DB, error) {
+	var config Config
+	err := config.Parse(credentialsJSON)
+	if err != nil {
+		return nil, err
+	}
+
+	tunnelCloser := sshtunnel.NoTunnelCloser
+	if config.TunnelInfo != nil {
+		tunnel, err := sshtunnel.NewTcpTunnel(*config.TunnelInfo, config.Host, config.Port)
+		if err != nil {
+			return nil, err
+		}
+		tunnelCloser = tunnel.Close
+		// Update the remote host and port to the tunnel's host and port
+		config.Host = tunnel.Host()
+		config.Port = tunnel.Port()
+	}
+
+	// Open through a pq connector with a guarded dialer so the dialled IP is
+	// checked against the egress policy. When a tunnel is active the driver
+	// dials the local tunnel endpoint (loopback), so loopback is allowed then.
+	connector, err := pq.NewConnector(config.ConnectionString())
+	if err != nil {
+		return nil, err
+	}
+	connector.Dialer(util.NewGuardedDialer(config.SkipHostValidation || config.TunnelInfo != nil))
+	db := sql.OpenDB(connector)
+
+	return &DB{
+		DB: base.NewDB(
+			db,
+			tunnelCloser,
+			base.WithSqlbuilderDialect(base.NewSqlbuilderDialect(DatabaseType, SqlbuilderDialectOptions(), SqlbuilderExpressions())),
+			base.WithColumnTypeMappings(getColumnTypeMappings(config)),
+			base.WithJsonRowMapper(getJonRowMapper(config)),
+		),
+	}, nil
+}
+
+func init() {
+	sqlconnect.RegisterDBFactory(DatabaseType, func(credentialsJSON json.RawMessage) (sqlconnect.DB, error) {
+		return NewDB(credentialsJSON)
+	})
+}
+
+type DB struct {
+	*base.DB
+}
+
+func getColumnTypeMappings(config Config) map[string]string {
+	if config.UseLegacyMappings {
+		return legacyColumnTypeMappings
+	}
+	return columnTypeMappings
+}
+
+func getJonRowMapper(config Config) func(databaseTypeName string, value any) any {
+	if config.UseLegacyMappings {
+		return legacyJsonRowMapper
+	}
+	return jsonRowMapper
+}

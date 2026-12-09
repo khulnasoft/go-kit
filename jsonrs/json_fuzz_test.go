@@ -11,10 +11,6 @@ import (
 	trand "github.com/khulnasoft/go-kit/testhelper/rand"
 )
 
-func FuzzSonnet(f *testing.F) {
-	fuzzScenario(jsonrs.SonnetLib, f)
-}
-
 func FuzzJsoniter(f *testing.F) {
 	fuzzScenario(jsonrs.JsoniterLib, f)
 }

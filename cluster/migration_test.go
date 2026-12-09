@@ -6,8 +6,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/khulnasoft/go-kit/jsonrs"
 	"github.com/khulnasoft/go-kit/cluster"
+	"github.com/khulnasoft/go-kit/jsonrs"
 )
 
 func TestMigrationTypes(t *testing.T) {

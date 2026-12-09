@@ -25,7 +25,6 @@ func runValidationBenchmarks(b *testing.B, data []byte) {
 		lib  string
 	}{
 		{"StdLib", jsonrs.StdLib},
-		{"SonnetLib", jsonrs.SonnetLib},
 		{"JsoniterLib", jsonrs.JsoniterLib},
 		{"TidwallLib", jsonrs.TidwallLib},
 	}

@@ -13,7 +13,6 @@ func TestSwitcher(t *testing.T) {
 	validator := StdLib
 
 	stdLib := &stdJSON{}
-	sonnetLib := &sonnetJSON{}
 	jsoniterLib := &jsoniterJSON{}
 	tidwallLib := &tidwallValidator{}
 
@@ -23,18 +22,15 @@ func TestSwitcher(t *testing.T) {
 		validatorFn:    func() string { return validator },
 		validatorImpls: map[string]Validator{
 			StdLib:      stdLib,
-			SonnetLib:   sonnetLib,
 			JsoniterLib: jsoniterLib,
 			TidwallLib:  tidwallLib,
 		},
 		unmarshallerImpls: map[string]Unmarshaller{
 			StdLib:      stdLib,
-			SonnetLib:   sonnetLib,
 			JsoniterLib: jsoniterLib,
 		},
 		marshallerImpls: map[string]Marshaller{
 			StdLib:      stdLib,
-			SonnetLib:   sonnetLib,
 			JsoniterLib: jsoniterLib,
 		},
 	}

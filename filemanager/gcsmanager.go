@@ -195,7 +195,7 @@ func (m *GcsManager) getClient(ctx context.Context) (*storage.Client, error) {
 		if err := googleutil.CompatibleServiceAccountJSON([]byte(m.config.Credentials)); err != nil {
 			return m.client, err
 		}
-		options = append(options, option.WithAuthCredentialsJSON(option.ServiceAccount, []byte(m.config.Credentials))) // nolint: staticcheck
+		options = append(options, option.WithAuthCredentialsJSON(option.ServiceAccount, []byte(m.config.Credentials)))
 	}
 	if m.config.JSONReads {
 		options = append(options, storage.WithJSONReads())

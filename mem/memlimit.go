@@ -6,10 +6,9 @@ import (
 	"sync"
 	"time"
 
-	obskit "github.com/khulnasoft/go-kit/observability/go/labels"
-
 	"github.com/khulnasoft/go-kit/config"
 	"github.com/khulnasoft/go-kit/logger"
+	obskit "github.com/khulnasoft/go-kit/observability/labels"
 )
 
 // SetMemoryLimit sets the GOMEMLIMIT based on the configured percentage of total system memory.

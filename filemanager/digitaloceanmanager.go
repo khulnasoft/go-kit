@@ -22,10 +22,9 @@ import (
 	"github.com/mitchellh/mapstructure"
 	"github.com/samber/lo"
 
-	obskit "github.com/khulnasoft/go-kit/observability/go/labels"
-
 	"github.com/khulnasoft/go-kit/awsutil"
 	"github.com/khulnasoft/go-kit/logger"
+	obskit "github.com/khulnasoft/go-kit/observability/labels"
 )
 
 type DigitalOceanConfig struct {

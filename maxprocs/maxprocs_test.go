@@ -382,12 +382,12 @@ func TestSetWithConfig_FileWatcherWithChanges(t *testing.T) {
 	cfg := config.New()
 	cfg.Set("RequestsFile", requestsFile)
 	cfg.Set("Watch", true)
+	cfg.Set("MaxProcs", 16)
 
-	// Expected after file update: min(ceil(2.0 * 1.5), numCPU) = min(3, numCPU)
-	numCPU := runtime.NumCPU()
-	expectedAfterUpdate := min(numCPU, 3)
+	// Expected after file update: ceil(2.0 * 1.5) = 3
+	expectedAfterUpdate := 3
 
-	mockLog := requireLoggerInfo(t, 1, 1, 1.5, int64(numCPU), 2)
+	mockLog := requireLoggerInfo(t, 1, 1, 1.5, 16, 2)
 	mockLog.EXPECT().Infon(
 		"Using CPU requests from file",
 		logger.NewStringField("requests", "1000m"),
@@ -403,7 +403,7 @@ func TestSetWithConfig_FileWatcherWithChanges(t *testing.T) {
 		logger.NewFloatField("cpuRequests", 2),
 		logger.NewFloatField("multiplier", 1.5),
 		logger.NewIntField("minProcs", 1),
-		logger.NewIntField("maxProcs", int64(numCPU)),
+		logger.NewIntField("maxProcs", 16),
 		logger.NewIntField("result", int64(expectedAfterUpdate)),
 		logger.NewIntField("GOMAXPROCS", int64(expectedAfterUpdate)),
 	).MinTimes(1)
@@ -425,7 +425,7 @@ func TestSetWithConfig_FileWatcherWithChanges(t *testing.T) {
 	}
 	require.NoError(t, os.WriteFile(requestsFile, []byte("2000"), 0o644))
 	require.Eventually(t, func() bool {
-		return runtime.GOMAXPROCS(0) == expectedAfterUpdate // 2000m * 1.5 = 3.0 → ceil = 3 (or capped at numCPU)
+		return runtime.GOMAXPROCS(0) == expectedAfterUpdate // 2000m * 1.5 = 3.0 → ceil = 3
 	}, 5*time.Second, 1*time.Second)
 }
 

@@ -21,12 +21,11 @@ import (
 	"github.com/mitchellh/mapstructure"
 	"github.com/samber/lo"
 
-	obskit "github.com/khulnasoft/go-kit/observability/go/labels"
-
 	"github.com/khulnasoft/go-kit/async"
 	"github.com/khulnasoft/go-kit/awsutil"
 	kitconfig "github.com/khulnasoft/go-kit/config"
 	"github.com/khulnasoft/go-kit/logger"
+	obskit "github.com/khulnasoft/go-kit/observability/labels"
 )
 
 const ServiceName = "s3"
@@ -283,6 +282,7 @@ func (m *S3Manager) getClient(ctx context.Context) (*s3.Client, error) {
 			)
 			// Failed to get Region probably due to VPC restrictions
 			// Will proceed to try with AccessKeyID and AccessKey
+			region = m.config.RegionHint
 		}
 		m.config.Region = aws.String(region)
 		m.sessionConfig.Region = region

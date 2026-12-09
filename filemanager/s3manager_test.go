@@ -104,8 +104,6 @@ func TestEmptyRegion(t *testing.T) {
 		prefix      = "some-prefix"
 		objectName  = "minio.object"
 		fileContent = "This is test content for download functionality"
-		// Expected error message when region is missing and bucket is wrong
-		expectedRegionError = "failed to download from S3: operation error S3: GetObject, failed to resolve service endpoint, endpoint rule error, A region must be set when sending requests to S3."
 	)
 
 	pool, err := dockertest.NewPool("")
@@ -172,6 +170,6 @@ func TestEmptyRegion(t *testing.T) {
 		// Wrong bucket name will trigger region fetch failure
 		err = fm.Download(context.Background(), nil, prefix+"/"+objectName)
 		require.Error(t, err)
-		require.Equal(t, expectedRegionError, err.Error())
+		require.ErrorContains(t, err, "NoSuchBucket")
 	})
 }

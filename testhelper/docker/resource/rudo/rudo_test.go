@@ -14,7 +14,6 @@ import (
 	"golang.org/x/sync/errgroup"
 
 	"github.com/khulnasoft/go-kit/cluster"
-
 	"github.com/khulnasoft/go-kit/testhelper/docker/resource/etcd"
 	"github.com/khulnasoft/go-kit/testhelper/docker/resource/rudo"
 	"github.com/khulnasoft/go-kit/testhelper/localip"

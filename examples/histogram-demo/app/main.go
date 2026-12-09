@@ -10,10 +10,9 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 
-	obskit "github.com/khulnasoft/go-kit/observability/go/labels"
-
 	kitconfig "github.com/khulnasoft/go-kit/config"
 	"github.com/khulnasoft/go-kit/logger"
+	obskit "github.com/khulnasoft/go-kit/observability/labels"
 	"github.com/khulnasoft/go-kit/stats"
 	"github.com/khulnasoft/go-kit/stats/metric"
 )

@@ -16,7 +16,6 @@ import (
 	"golang.org/x/sync/errgroup"
 
 	clustertypes "github.com/khulnasoft/go-kit/cluster"
-
 	"github.com/khulnasoft/go-kit/etcdwatcher"
 	"github.com/khulnasoft/go-kit/jsonrs"
 )

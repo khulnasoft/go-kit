@@ -17,7 +17,6 @@ jobs:
     name: unit
     runs-on: ubuntu-latest
     permissions:
-      id-token: write # allows the JWT to be requested from GitHub's OIDC provider
       contents: read # This is required for actions/checkout
     steps:
       - name: Harden the runner (Audit all outbound calls)
@@ -25,16 +24,6 @@ jobs:
         with:
           egress-policy: audit
 
-      - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
-        with:
-          role-to-assume: ${{ vars.AWS_ECR_READ_ONLY_IAM_ROLE_ARN }}
-          aws-region: ${{ vars.AWS_ECR_REGION }}
-          role-session-name: ${{ github.event.repository.name }}
-
-      - name: Login to ECR
-        id: login-ecr
-        uses: aws-actions/amazon-ecr-login@03f1aad4c6c7ffd436567f42f9384779290529bd # v2.1.7
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
@@ -43,22 +32,11 @@ jobs:
       - run: go version
       - run: go mod download # Not required, used to segregate module download vs test times
       - name: Run tests
-        env:
-          AWS_REGION: "" # undo the effects of configure-aws-credentials
-          AWS_DEFAULT_REGION: "" # undo the effects of configure-aws-credentials
-          AWS_SESSION_TOKEN: "" # undo the effects of configure-aws-credentials
-          AWS_BUCKET_NAME: ${{ secrets.AWS_BUCKET_NAME }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          DOCKERHUB_REGISTRY_MIRROR: 422074288268.dkr.ecr.us-east-1.amazonaws.com/docker-hub
-          DOCKERHUB_REGISTRY_MIRROR_USERNAME: ${{ steps.login-ecr.outputs.docker_username_422074288268_dkr_ecr_us_east_1_amazonaws_com }}
-          DOCKERHUB_REGISTRY_MIRROR_PASSWORD: ${{ steps.login-ecr.outputs.docker_password_422074288268_dkr_ecr_us_east_1_amazonaws_com }}
         run: make test exclude="(kafkaclient|testhelper)"
   test-package:
     name: Test package
     runs-on: ubuntu-latest
     permissions:
-      id-token: write # allows the JWT to be requested from GitHub's OIDC provider
       contents: read # This is required for actions/checkout
     strategy:
       fail-fast: false
@@ -72,16 +50,6 @@ jobs:
         with:
           egress-policy: audit
 
-      - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
-        with:
-          role-to-assume: ${{ vars.AWS_ECR_READ_ONLY_IAM_ROLE_ARN }}
-          aws-region: ${{ vars.AWS_ECR_REGION }}
-          role-session-name: ${{ github.event.repository.name }}
-
-      - name: Login to ECR
-        id: login-ecr
-        uses: aws-actions/amazon-ecr-login@03f1aad4c6c7ffd436567f42f9384779290529bd # v2.1.7
       - name: Disable IPv6
         run: |
           sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1
@@ -95,18 +63,10 @@ jobs:
       - run: go mod download
       - name: Test package [ ${{ matrix.package }} ]
         env:
-          AWS_REGION: "" # undo the effects of configure-aws-credentials
-          AWS_DEFAULT_REGION: "" # undo the effects of configure-aws-credentials
-          AWS_ACCESS_KEY_ID: "" # undo the effects of configure-aws-credentials
-          AWS_SECRET_ACCESS_KEY: "" # undo the effects of configure-aws-credentials
-          AWS_SESSION_TOKEN: "" # undo the effects of configure-aws-credentials
           TEST_KAFKA_CONFLUENT_CLOUD_HOST: ${{ secrets.TEST_KAFKA_CONFLUENT_CLOUD_HOST }}
           TEST_KAFKA_CONFLUENT_CLOUD_KEY: ${{ secrets.TEST_KAFKA_CONFLUENT_CLOUD_KEY }}
           TEST_KAFKA_CONFLUENT_CLOUD_SECRET: ${{ secrets.TEST_KAFKA_CONFLUENT_CLOUD_SECRET }}
           TEST_KAFKA_AZURE_EVENT_HUBS_CLOUD_HOST: ${{ secrets.TEST_KAFKA_AZURE_EVENT_HUBS_CLOUD_HOST }}
           TEST_KAFKA_AZURE_EVENT_HUBS_CLOUD_EVENTHUB_NAME: ${{ secrets.TEST_KAFKA_AZURE_EVENT_HUBS_CLOUD_EVENTHUB_NAME }}
           TEST_KAFKA_AZURE_EVENT_HUBS_CLOUD_CONNECTION_STRING: ${{ secrets.TEST_KAFKA_AZURE_EVENT_HUBS_CLOUD_CONNECTION_STRING }}
-          DOCKERHUB_REGISTRY_MIRROR: 422074288268.dkr.ecr.us-east-1.amazonaws.com/docker-hub
-          DOCKERHUB_REGISTRY_MIRROR_USERNAME: ${{ steps.login-ecr.outputs.docker_username_422074288268_dkr_ecr_us_east_1_amazonaws_com }}
-          DOCKERHUB_REGISTRY_MIRROR_PASSWORD: ${{ steps.login-ecr.outputs.docker_password_422074288268_dkr_ecr_us_east_1_amazonaws_com }}
         run: make test exclude="${{ matrix.exclude }}" package=${{ matrix.package }}

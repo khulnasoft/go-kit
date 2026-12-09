@@ -130,7 +130,7 @@ func Setup(pool *dockertest.Pool, d resource.Cleaner, opts ...Option) (*Resource
 	// pulls an image first to make sure we don't have an old cached version locally,
 	// then it creates a container based on it and runs it
 	conf := &config{
-		repository:   "khulnasoft/khulnasoft-transformer",
+		repository:   "khulnasoft/go-kit/transformer",
 		tag:          "latest",
 		exposedPorts: []string{"9090"},
 		envs: []string{
